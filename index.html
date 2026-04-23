@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>El Buen Tomate | Supermercado Fresco</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap');
+        body { font-family: 'Poppins', sans-serif; background-color: #f8fafc; }
+        .product-card:hover { transform: translateY(-5px); transition: all 0.3s ease; }
+        .logo-img { filter: drop-shadow(0 4px 6px rgba(0,0,0,0.1)); }
+        .emoji-display { font-size: 3.5rem; }
+        .modal-active { display: flex !important; animation: fadeIn 0.3s ease-out; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    </style>
+</head>
+<body>
+
+    <nav class="bg-white shadow-md sticky top-0 z-50">
+        <div class="container mx-auto px-6 py-3 flex justify-between items-center">
+            <div class="flex items-center">
+                <img src="ola.jpg" alt="Logo El Buen Tomate" class="h-14 w-14 mr-3 logo-img rounded-full">
+                <span class="text-2xl font-bold text-green-700">El Buen <span class="text-red-600">Tomate</span></span>
+            </div>
+            <div class="hidden md:flex space-x-8 font-medium text-gray-600">
+                <a href="#inicio" class="hover:text-green-600 transition">Inicio</a>
+                <a href="#catalogo" class="hover:text-green-600 transition">Catálogo</a>
+                <a href="#nosotros" class="hover:text-green-600 transition">Nosotros</a>
+            </div>
+            <div class="relative">
+                <button onclick="toggleCart()" class="bg-green-100 p-2 rounded-full text-green-700 hover:bg-green-200 transition">
+                    <i class="fas fa-shopping-basket text-xl"></i>
+                    <span id="cart-count" class="absolute -top-1 -right-1 bg-red-500 text-white text-xs rounded-full h-5 w-5 flex items-center justify-center font-bold">0</span>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <header id="inicio" class="bg-green-50 py-16">
+        <div class="container mx-auto px-6 text-center">
+            <h1 class="text-4xl md:text-5xl font-bold text-gray-800 mb-4">¡Frutas y verduras <br><span class="text-green-600">frescas de verdad!</span></h1>
+            <p class="text-gray-600 text-lg mb-8">Seleccionamos cada producto con amor para tu familia.</p>
+            <a href="#catalogo" class="bg-green-600 text-white px-8 py-3 rounded-full font-semibold hover:bg-green-700 transition shadow-lg">Comprar ahora</a>
+        </div>
+    </header>
+
+    <section id="catalogo" class="container mx-auto px-6 py-16">
+        <h2 class="text-3xl font-bold text-center text-gray-800 mb-12">Nuestro Catálogo</h2>
+        <div id="product-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-8"></div>
+    </section>
+
+    <div id="weight-modal" class="fixed inset-0 bg-black/50 z-[110] hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-xs w-full p-6 shadow-2xl text-center">
+            <h3 id="weight-title" class="text-xl font-bold mb-4 text-gray-800">Selecciona cantidad</h3>
+            <div class="grid grid-cols-1 gap-3">
+                <button onclick="confirmarAgregado(0.25)" class="py-2 border-2 border-green-600 text-green-700 rounded-lg hover:bg-green-600 hover:text-white font-bold transition">1/4 kg</button>
+                <button onclick="confirmarAgregado(0.50)" class="py-2 border-2 border-green-600 text-green-700 rounded-lg hover:bg-green-600 hover:text-white font-bold transition">1/2 kg</button>
+                <button onclick="confirmarAgregado(1.0)" class="py-2 border-2 border-green-600 text-green-700 rounded-lg hover:bg-green-600 hover:text-white font-bold transition">1 kg</button>
+            </div>
+            <button onclick="closeWeightModal()" class="mt-4 text-gray-400 text-sm underline">Cancelar</button>
+        </div>
+    </div>
+
+    <div id="cart-drawer" class="fixed right-0 top-0 h-full w-80 bg-white shadow-2xl transform translate-x-full transition-transform duration-300 z-[60] flex flex-col">
+        <div class="p-6 flex flex-col h-full">
+            <div class="flex justify-between items-center border-b pb-4">
+                <h3 class="text-xl font-bold">Tu Carrito</h3>
+                <button onclick="toggleCart()" class="text-gray-400 hover:text-red-500 transition"><i class="fas fa-times text-xl"></i></button>
+            </div>
+            <div id="cart-items" class="flex-grow overflow-y-auto py-4"></div>
+            <div class="border-t pt-4">
+                <div class="flex justify-between text-xl font-bold mb-4">
+                    <span>Total:</span>
+                    <span id="cart-total" class="text-green-700">$0.00</span>
+                </div>
+                <button onclick="openCheckout()" class="w-full bg-red-600 text-white py-3 rounded-lg font-bold hover:bg-red-700 shadow-md transition">Finalizar Compra</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="payment-modal" class="fixed inset-0 bg-black/50 z-[100] hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-8 shadow-2xl relative text-gray-800">
+            <button onclick="closeCheckout()" class="absolute top-4 right-4 text-gray-400"><i class="fas fa-times"></i></button>
+            <div id="payment-form">
+                <h2 class="text-2xl font-bold mb-4 text-center">Método de Pago</h2>
+                
+                <div class="flex gap-4 mb-6 justify-center text-3xl">
+                    <i class="fab fa-cc-visa text-blue-600"></i>
+                    <i class="fab fa-cc-mastercard text-orange-500"></i>
+                    <i class="fab fa-cc-amex text-cyan-600"></i>
+                </div>
+
+                <form onsubmit="processPayment(event)" class="space-y-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-500 uppercase mb-1">Titular</label>
+                        <input type="text" required class="w-full border rounded-lg p-2 focus:ring-2 focus:ring-green-500 outline-none" placeholder="Nombre completo">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-500 uppercase mb-1">Número de Tarjeta</label>
+                        <input type="text" required class="w-full border rounded-lg p-2 focus:ring-2 focus:ring-green-500 outline-none" placeholder="0000 0000 0000 0000">
+                    </div>
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-500 uppercase mb-1">Expira</label>
+                            <input type="text" required placeholder="MM/AA" class="w-full border rounded-lg p-2 focus:ring-2 focus:ring-green-500 outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-500 uppercase mb-1">CVV</label>
+                            <input type="password" required placeholder="123" class="w-full border rounded-lg p-2 focus:ring-2 focus:ring-green-500 outline-none">
+                        </div>
+                    </div>
+                    <button id="pay-button" class="w-full bg-green-600 text-white py-3 rounded-lg font-bold mt-4 hover:bg-green-700 transition">
+                        Pagar <span id="payment-total-btn">$0.00</span>
+                    </button>
+                </form>
+            </div>
+            <div id="payment-success" class="hidden text-center py-8">
+                <i class="fas fa-check-circle text-6xl text-green-500 mb-4"></i>
+                <h3 class="text-2xl font-bold">¡Pago Exitoso!</h3>
+                <p class="text-gray-500 mt-2">Tu pedido está en camino.</p>
+                <button onclick="closeCheckout(true)" class="mt-6 bg-gray-800 text-white px-6 py-2 rounded-lg">Cerrar</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const productos = [
+            { id: 1, nombre: "Chile Serrano", precio: 35, emoji: "🌶️" },
+            { id: 2, nombre: "Chile Poblano", precio: 45, emoji: "🫑" },
+            { id: 3, nombre: "Manzana Roja", precio: 50, emoji: "🍎" },
+            { id: 4, nombre: "Piña", precio: 60, emoji: "🍍" },
+            { id: 5, nombre: "Uvas", precio: 80, emoji: "🍇" },
+            { id: 6, nombre: "Sandía", precio: 90, emoji: "🍉" },
+            { id: 7, nombre: "Brócoli", precio: 30, emoji: "🥦" },
+            { id: 8, nombre: "Fresas", precio: 75, emoji: "🍓" },
+            { id: 9, nombre: "Plátanos", precio: 25, emoji: "🍌" },
+            { id: 10, nombre: "Naranjas", precio: 22, emoji: "🍊" },
+            { id: 11, nombre: "Ajo", precio: 15, emoji: "🧄" },
+            { id: 12, nombre: "Pepino", precio: 20, emoji: "🥒" },
+            { id: 13, nombre: "Elote", precio: 12, emoji: "🌽" },
+            { id: 14, nombre: "Jitomate", precio: 38, emoji: "🍅" },
+            { id: 15, nombre: "Aguacate", precio: 95, emoji: "🥑" },
+            { id: 16, nombre: "Cebolla", precio: 28, emoji: "🧅" },
+            { id: 17, nombre: "Calabaza", precio: 32, emoji: "🎃" },
+            { id: 18, nombre: "Papas", precio: 30, emoji: "🥔" },
+            { id: 19, nombre: "Zanahoria", precio: 18, emoji: "🥕" },
+            { id: 20, nombre: "Pera", precio: 42, emoji: "🍐" },
+            { id: 21, nombre: "Limón", precio: 28, emoji: "🍋" },
+            { id: 22, nombre: "Berenjena", precio: 36, emoji: "🍆" },
+            { id: 23, nombre: "Durazno", precio: 58, emoji: "🍑" },
+            { id: 24, nombre: "Lechuga", precio: 15, emoji: "🥬" },
+            { id: 25, nombre: "Chícharos", precio: 40, emoji: "🫛" },
+            { id: 26, nombre: "Mango", precio: 45, emoji: "🥭" }
+        ];
+
+        let carrito = [];
+        let productoTemporal = null;
+
+        function renderProductos() {
+            const grid = document.getElementById('product-grid');
+            grid.innerHTML = productos.map(p => `
+                <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 product-card flex flex-col items-center">
+                    <div class="bg-gray-50 w-full h-40 flex items-center justify-center rounded-xl mb-4 emoji-display">${p.emoji}</div>
+                    <h3 class="font-bold text-lg text-gray-800 text-center">${p.nombre}</h3>
+                    <p class="text-green-600 font-semibold mb-4">$${p.precio}.00 / kg</p>
+                    <button onclick="seleccionarPeso(${p.id})" class="w-full bg-green-600 text-white py-2 rounded-lg hover:bg-green-700 transition flex items-center justify-center gap-2 font-bold">
+                        <i class="fas fa-plus-circle"></i> Agregar
+                    </button>
+                </div>
+            `).join('');
+        }
+
+        function seleccionarPeso(id) {
+            productoTemporal = productos.find(p => p.id === id);
+            document.getElementById('weight-title').innerText = `¿Cuánto de ${productoTemporal.nombre}?`;
+            document.getElementById('weight-modal').classList.add('modal-active');
+        }
+
+        function confirmarAgregado(peso) {
+            const idCarrito = `${productoTemporal.id}-${peso}`;
+            const existe = carrito.find(x => x.idCarrito === idCarrito);
+            if(existe) {
+                existe.cantidad++;
+            } else {
+                carrito.push({ ...productoTemporal, idCarrito, pesoElegido: peso, cantidad: 1, precioFinal: productoTemporal.precio * peso });
+            }
+            closeWeightModal();
+            actualizarCarrito();
+        }
+
+        function closeWeightModal() { document.getElementById('weight-modal').classList.remove('modal-active'); }
+
+        function actualizarCarrito() {
+            const items = document.getElementById('cart-items');
+            items.innerHTML = carrito.map(p => `
+                <div class="flex items-center justify-between mb-4 bg-gray-50 p-3 rounded-lg border">
+                    <div class="flex items-center gap-3">
+                        <span class="text-2xl">${p.emoji}</span>
+                        <div>
+                            <p class="font-bold text-sm text-gray-800">${p.nombre} (${p.pesoElegido}kg)</p>
+                            <p class="text-xs text-gray-500">${p.cantidad} un. x $${p.precioFinal.toFixed(2)}</p>
+                        </div>
+                    </div>
+                    <button onclick="eliminarDelCarrito('${p.idCarrito}')" class="text-red-400 p-2"><i class="fas fa-trash-alt"></i></button>
+                </div>
+            `).join('');
+
+            const total = carrito.reduce((acc, p) => acc + (p.precioFinal * p.cantidad), 0);
+            document.getElementById('cart-count').innerText = carrito.reduce((acc, p) => acc + p.cantidad, 0);
+            document.getElementById('cart-total').innerText = `$${total.toFixed(2)}`;
+            document.getElementById('payment-total-btn').innerText = `$${total.toFixed(2)}`;
+        }
+
+        function eliminarDelCarrito(idCarrito) { carrito = carrito.filter(p => p.idCarrito !== idCarrito); actualizarCarrito(); }
+        function toggleCart() { document.getElementById('cart-drawer').classList.toggle('translate-x-full'); }
+        function openCheckout() { if(carrito.length > 0) document.getElementById('payment-modal').classList.add('modal-active'); toggleCart(); }
+        function closeCheckout(reset = false) { 
+            document.getElementById('payment-modal').classList.remove('modal-active');
+            if(reset) { carrito = []; actualizarCarrito(); document.getElementById('payment-form').classList.remove('hidden'); document.getElementById('payment-success').classList.add('hidden'); }
+        }
+        function processPayment(e) {
+            e.preventDefault();
+            const btn = document.getElementById('pay-button');
+            btn.innerText = "Procesando...";
+            setTimeout(() => {
+                document.getElementById('payment-form').classList.add('hidden');
+                document.getElementById('payment-success').classList.remove('hidden');
+                btn.innerText = "Pagar";
+            }, 1500);
+        }
+
+        renderProductos();
+    </script>
+</body>
+</html>
